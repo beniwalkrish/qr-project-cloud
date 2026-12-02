@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkin-service
+  namespace: qr-attendance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkin-service
+  template:
+    metadata:
+      labels:
+        app: checkin-service
+    spec:
+      containers:
+        - name: checkin
+          image: checkin-service:latest
+          ports:
+            - containerPort: 8002
+          envFrom:
+            - configMapRef:
+                name: qr-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkin-service
+  namespace: qr-attendance
+spec:
+  selector:
+    app: checkin-service
+  ports:
+    - port: 8002
+      targetPort: 8002

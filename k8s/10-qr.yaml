@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qr-service
+  namespace: qr-attendance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: qr-service
+  template:
+    metadata:
+      labels:
+        app: qr-service
+    spec:
+      containers:
+        - name: qr
+          image: qr-service:latest
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: qr-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qr-service
+  namespace: qr-attendance
+spec:
+  selector:
+    app: qr-service
+  ports:
+    - port: 8001
+      targetPort: 8001

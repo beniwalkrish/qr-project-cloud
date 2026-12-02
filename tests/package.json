@@ -1,0 +1,8 @@
+{
+  "name": "qr-attendance-cloud-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node dashboard.test.js"
+  }
+}

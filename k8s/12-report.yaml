@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-service
+  namespace: qr-attendance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report-service
+  template:
+    metadata:
+      labels:
+        app: report-service
+    spec:
+      containers:
+        - name: report
+          image: report-service:latest
+          ports:
+            - containerPort: 8003
+          envFrom:
+            - configMapRef:
+                name: qr-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: report-service
+  namespace: qr-attendance
+spec:
+  selector:
+    app: report-service
+  ports:
+    - port: 8003
+      targetPort: 8003

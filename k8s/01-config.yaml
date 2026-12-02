@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qr-config
+  namespace: qr-attendance
+data:
+  POSTGRES_HOST: "postgres-svc"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "qr_attendance"
+  PUBLIC_BASE_URL: "http://localhost"

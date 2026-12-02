@@ -1,0 +1,22 @@
+name: CI/CD Pipeline
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+      - run: docker compose config -q
+      - run: |
+          docker build -f services/qr/Dockerfile -t qr-service:ci .
+          docker build -f services/checkin/Dockerfile -t checkin-service:ci .
+          docker build -f services/report/Dockerfile -t report-service:ci .
+          docker build -f services/web/Dockerfile -t web-service:ci .

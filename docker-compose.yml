@@ -1,0 +1,81 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: qr_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-qr_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qr_password}
+      POSTGRES_DB: ${POSTGRES_DB:-qr_attendance}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qr_user} -d ${POSTGRES_DB:-qr_attendance}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qr:
+    build:
+      context: .
+      dockerfile: services/qr/Dockerfile
+    container_name: qr_service
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  checkin:
+    build:
+      context: .
+      dockerfile: services/checkin/Dockerfile
+    container_name: qr_checkin_service
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  report:
+    build:
+      context: .
+      dockerfile: services/report/Dockerfile
+    container_name: qr_report_service
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: services/web/Dockerfile
+    container_name: qr_web_service
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+    depends_on:
+      - qr
+      - checkin
+      - report
+
+volumes:
+  pgdata:

@@ -1,0 +1,6 @@
+pytest==8.3.3
+httpx==0.27.2
+fastapi==0.115.0
+sqlalchemy==2.0.35
+qrcode[pil]==7.4.2
+pydantic==2.9.2
